@@ -1,65 +1,93 @@
-import Image from "next/image";
+'use client';
+
+import { motion, useScroll, useSpring } from 'framer-motion';
+import Hero from '@/components/Hero';
+import About from '@/components/About';
+import Gallery from '@/components/Gallery';
+import Contact from '@/components/Contact';
+import { Menu, X } from 'lucide-react';
+import { useState } from 'react';
 
 export default function Home() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 100,
+    damping: 30,
+    restDelta: 0.001
+  });
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const scrollTo = (id: string) => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+      setMobileMenuOpen(false);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main className="relative min-h-screen bg-background text-foreground selection:bg-black selection:text-white">
+      {/* Progress Bar */}
+      <motion.div
+        className="fixed top-0 left-0 right-0 h-1 bg-accent origin-left z-50"
+        style={{ scaleX }}
+      />
+
+      {/* Navigation */}
+      <nav className="fixed top-0 w-full z-40 px-6 py-6 flex justification-center pointer-events-none">
+        <div className="hidden md:flex items-center gap-8 bg-white/70 backdrop-blur-md px-8 py-3 rounded-full border border-black/5 pointer-events-auto hover:border-black/20 transition-colors duration-300 shadow-sm">
+          {['Hero', 'About', 'Gallery', 'Contact'].map((item) => (
+            <button
+              key={item}
+              onClick={() => scrollTo(item.toLowerCase() === 'hero' ? 'top' : item.toLowerCase())}
+              className="text-sm font-medium text-gray-600 hover:text-black hover:text-accent transition-colors"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              {item}
+            </button>
+          ))}
+        </div>
+
+        {/* Mobile Nav Toggle */}
+        <div className="md:hidden w-full flex justify-between pointer-events-auto">
+          <span className="font-bold text-xl tracking-tighter text-black">FTAD</span>
+          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="text-black">
+            {mobileMenuOpen ? <X /> : <Menu />}
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile Menu Overlay */}
+      {mobileMenuOpen && (
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="fixed inset-0 z-30 bg-white/95 flex flex-col items-center justify-center gap-8 md:hidden text-black"
+        >
+          {['Hero', 'About', 'Gallery', 'Contact'].map((item) => (
+            <button
+              key={item}
+              onClick={() => scrollTo(item.toLowerCase() === 'hero' ? 'top' : item.toLowerCase())}
+              className="text-2xl font-bold text-black hover:text-accent"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+              {item}
+            </button>
+          ))}
+        </motion.div>
+      )}
+
+      {/* Sections */}
+      <div id="top">
+        <Hero />
+      </div>
+      <About />
+      <Gallery />
+      <Contact />
+
+      {/* Footer */}
+      <footer className="py-8 text-center text-gray-500 text-sm border-t border-black/5 bg-gray-50">
+        <p>&copy; {new Date().getFullYear()} FTAD. All rights reserved.</p>
+      </footer>
+    </main>
   );
 }
